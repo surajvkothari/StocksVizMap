@@ -6,40 +6,89 @@ function get_SPX_data() {
     /* Hard-coded data for now. API call to be implemented later. */
     
     // Market capitalization data by industry (in billions USD). Note: fictional values
+    // const fund_market_caps = {
+    //     "TECHNOLOGY": {
+    //         "AAPL": 5200.00,
+    //         "NVDA": 3900.00,
+    //         "MSFT": 3850.00,
+    //         // Add others later 
+    //     },
+    //     "FINANCIAL": {
+    //         "JPM": 900.00,
+    //         "BAC": 350.00,
+    //         "WFC": 100.00,
+    //         // Add others later 
+    //     },
+    //     "HEALTH CARE": {
+    //         "LLY": 1290.00,
+    //         "JNJ": 580.00,
+    //         "ABBV": 125.00,
+    //         // Add others later
+    //     },
+    //     "INDUSTRIALS": {
+    //         "GE": 650.00,
+    //         "CAT": 210.00,
+    //         "BA": 130.00,
+    //         // Add others later
+    //     },
+    //     "ENERGY": {
+    //         "XOM": 730.00,
+    //         "CVX": 400.00,
+    //         // Add others later
+    //     },
+    //     "OTHER": {
+    //         "MCD": 400.00,
+    //         "KO": 250.00,
+    //         // Add others later
+    //     }
+    // }
+
+    /* Equal Weighted */
+    // const fund_market_caps = {
+    //     "TECHNOLOGY": {
+    //         "AAPL": 1000.00,
+    //         "NVDA": 1000.00,
+    //         "MSFT": 1000.00,
+    //         // Add others later 
+    //     },
+    //     "FINANCIAL": {
+    //         "JPM": 1000.00,
+    //         "BAC": 1000.00,
+    //         "WFC": 1000.00,
+    //         // Add others later 
+    //     },
+    //     "HEALTH CARE": {
+    //         "LLY": 1000.00,
+    //         "JNJ": 1000.00,
+    //         "ABBV": 1000.00,
+    //         // Add others later
+    //     },
+    //     "INDUSTRIALS": {
+    //         "GE": 1000.00,
+    //         "CAT": 1000.00,
+    //         "BA": 1000.00,
+    //         // Add others later
+    //     },
+    //     "ENERGY": {
+    //         "XOM": 1000.00,
+    //         "CVX": 1000.00,
+    //         // Add others later
+    //     },
+    //     "OTHER": {
+    //         "MCD": 1000.00,
+    //         "KO": 1000.00,
+    //         // Add others later
+    //     }
+    // }
+
     const fund_market_caps = {
         "TECHNOLOGY": {
-            "AAPL": 5200.00,
-            "NVDA": 3900.00,
-            "MSFT": 3850.00,
+            "AAPL": 1000.00,
             // Add others later 
         },
         "FINANCIAL": {
-            "JPM": 900.00,
-            "BAC": 350.00,
-            "WFC": 100.00,
+            "JPM": 1000.00,
             // Add others later 
-        },
-        "HEALTH CARE": {
-            "LLY": 1290.00,
-            "JNJ": 580.00,
-            "ABBV": 125.00,
-            // Add others later
-        },
-        "INDUSTRIALS": {
-            "GE": 650.00,
-            "CAT": 210.00,
-            "BA": 130.00,
-            // Add others later
-        },
-        "ENERGY": {
-            "XOM": 730.00,
-            "CVX": 400.00,
-            // Add others later
-        },
-        "OTHER": {
-            "MCD": 400.00,
-            "KO": 250.00,
-            // Add others later
         }
     }
 
@@ -320,31 +369,16 @@ function get_worst_aspect_ratio(row_areas, shortest_length) {
 
 
 function squarify(children, unit_rects, container_x, container_y, container_width, container_height) {
-    /* Recursively minimise the aspect ratio of the unit's rectangle being drawn */    
+    /* Recursively minimise the aspect ratio of the unit's rectangle being drawn */
     const container_area = container_width * container_height;
     const sum_weights = children.reduce((total, obj) => total + Object.values(obj)[0], 0);
     
     const shortest_length = Math.min(container_width, container_height);
-
-    let max_unit_area = 0;
-    let min_unit_area = Infinity;
-    
-    // Get maximum and minimum unit areas
-    for (let k=0; k < children.length; k++) {
-        const unit_weight = Object.values(children[k])[0];
-        // Area of the unit is the weight proportional to the container
-        const unit_area = unit_weight * container_area / sum_weights;
-
-        if (unit_area > max_unit_area) {
-            max_unit_area = unit_area;
-        }
-        if (unit_area < min_unit_area) {
-            min_unit_area = unit_area;
-        }        
-    }
     
     let row_areas = [];  // Stores unit areas in a row
     let labels = [];  // Stores unit labels
+    
+    let unit_area;
 
     // Get each child unit from a tree structure. Start from the second child
     for (let k=0; k < children.length; k++) {
@@ -352,8 +386,8 @@ function squarify(children, unit_rects, container_x, container_y, container_widt
         const unit_weight = Object.values(children[k])[0];
 
         // Area of the unit is the weight proportional to the container
-        const unit_area = unit_weight * container_area / sum_weights;
-
+        unit_area = unit_weight * container_area / sum_weights;
+        
         if (row_areas.length == 0) {
             // Initialize a new row with the first unit
             row_areas.push(unit_area);
@@ -363,8 +397,54 @@ function squarify(children, unit_rects, container_x, container_y, container_widt
         const row_total_area = row_areas.reduce((a, b) => a + b, 0);  // Sum of unit areas in the row
         const row_thickness = row_total_area / shortest_length;  // Thickness of the row
         
-        // Check if unit is not the last
-        if (k < (children.length - 1)) {
+        // Check if unit is the last in the row
+        if (k == (children.length - 1)) {
+            /* Last unit in the row */
+            
+            /* Lay out the current row */
+            if (shortest_length == container_width) {
+                // Horizontal strip
+                let start_x = container_x;
+
+                const unit_width = row_areas[0] / row_thickness;
+                const row_unit_label = labels[0];
+
+                unit_rects.push({
+                    [row_unit_label]:{
+                        'start_x': start_x,
+                        'start_y': container_y,  // Unit starting y-coord is fixed
+                        'width': unit_width,
+                        'height': row_thickness,  // Unit height is fixed by row thickness
+                    }
+                });
+
+                // Update starting x by unit length
+                start_x += unit_width;
+                
+                return unit_rects;
+            } else {
+                // Vertical strip
+                let start_y = container_y;
+
+                const unit_height = row_areas[0] / row_thickness;
+                const row_unit_label = labels[0];
+
+                unit_rects.push({
+                    [row_unit_label]:{
+                        'start_x': container_x,  // Unit starting x-coord is fixed
+                        'start_y': start_y,
+                        'width': row_thickness,  // Unit width is fixed by row thickness
+                        'height': unit_height,
+                    }
+                });
+
+                // Update starting y by unit length
+                start_y += unit_height;
+            
+                return unit_rects;
+            }
+        } 
+        else {
             // Next unit      
             const next_unit_label = Object.keys(children[k+1])[0]; 
             const next_unit_weight = Object.values(children[k+1])[0];
@@ -379,7 +459,7 @@ function squarify(children, unit_rects, container_x, container_y, container_widt
             const new_worst_aspect_ratio = get_worst_aspect_ratio(new_row_areas, shortest_length);
 
             // Check if new unit will make the aspect ratio lower
-            if (new_worst_aspect_ratio <= current_worst_aspect_ratio) {
+            if (new_worst_aspect_ratio < current_worst_aspect_ratio) {
                 // Push next unit's area to row and store its label
                 row_areas.push(next_unit_area);
                 labels.push(next_unit_label);
@@ -448,58 +528,6 @@ function squarify(children, unit_rects, container_x, container_y, container_widt
                 }
             }
             
-        } else if (k == (children.length - 1)) {
-            /* Last unit in the row */
-            
-            // Area of the unit is the remaining amount left in the container
-            const unit_area = container_area - row_total_area
-
-            // Push current unit's area to row and store its label
-            row_areas.push(unit_area);
-            labels.push(unit_label);            
-            
-            /* Lay out the current row */
-            if (shortest_length == container_width) {
-                // Horizontal strip
-                let start_x = container_x;
-
-                const unit_width = row_areas[0] / row_thickness;
-                const row_unit_label = labels[0];
-
-                unit_rects.push({
-                    [row_unit_label]:{
-                        'start_x': start_x,
-                        'start_y': container_y,  // Unit starting y-coord is fixed
-                        'width': unit_width,
-                        'height': row_thickness,  // Unit height is fixed by row thickness
-                    }
-                });
-
-                // Update starting x by unit length
-                start_x += unit_width;
-                
-                return unit_rects;
-            } else {
-                // Vertical strip
-                let start_y = container_y;
-
-                const unit_height = row_areas[0] / row_thickness;
-                const row_unit_label = labels[0];
-
-                unit_rects.push({
-                    [row_unit_label]:{
-                        'start_x': container_x,  // Unit starting x-coord is fixed
-                        'start_y': start_y,
-                        'width': row_thickness,  // Unit width is fixed by row thickness
-                        'height': unit_height,
-                    }
-                });
-
-                // Update starting y by unit length
-                start_y += unit_height;
-            
-                return unit_rects;
-            }
         }
     }
 }
@@ -544,13 +572,12 @@ function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, map_width
         );
 
         /* Stocks unit rects */
-        // Add margin space for industry header
-        const stocks_region_area = industry_unit_width * (industry_unit_height - industry_header_height)  // Region where stocks are rendered is below the header
-
         let stocks_unit_rects = [];
         // Get stocks for the current industry
         stocks_allocation_list = Object.entries(allocation_data["stocks_allocations"][industry]).map(([key, value]) => ({ [key]: value }));
+        
         // The current industry's width and height form the container for the stocks
+        // Add vertical margin space for industry header
         stocks_unit_rects = squarify(stocks_allocation_list, stocks_unit_rects, 
             start_x, start_y+industry_header_height, 
             industry_unit_width, (industry_unit_height - industry_header_height)
