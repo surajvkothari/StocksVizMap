@@ -144,9 +144,9 @@ function getStockUnitColor(stock_return) {
     if (stock_return <= -3) {return "#f63538";}  // Deep red
     else if (stock_return <= -2) {return "#bf4045";}  // Red
     else if (stock_return <= -1) {return "#8b444e";}  // Light red
-    else if (stock_return >= 1) {return "#35764e";}  // Light green
-    else if (stock_return >= 2) {return "#2f9e4f";}  // Green
     else if (stock_return >= 3) {return "#30cc5a";}  // Bright green
+    else if (stock_return >= 2) {return "#2f9e4f";}  // Green
+    else if (stock_return >= 1) {return "#35764e";}  // Light green
     else {return "#414554";}    // Grey (0%)
 }
 
@@ -190,8 +190,9 @@ function drawStockUnit(ctx, ticker_label, start_x, start_y, width, height, bg_co
     // Draw ticker label
    
     // Dynamic font size proportional to area
-    const font_size_sf = 1000
+    const font_size_sf = 1000;
     let ticker_font_size = Math.min(unit_area/font_size_sf, 50);  // Max font size: 50
+
     //if (ticker_font_size < 10) {ticker_font_size = 0;}  // Min font size: 10, otherwise hide label
 
     ctx.font = `${ticker_font_size}px Tahoma`;
