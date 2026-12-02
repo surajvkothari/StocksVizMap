@@ -6,89 +6,40 @@ function get_SPX_data() {
     /* Hard-coded data for now. API call to be implemented later. */
     
     // Market capitalization data by industry (in billions USD). Note: fictional values
-    // const fund_market_caps = {
-    //     "TECHNOLOGY": {
-    //         "AAPL": 5200.00,
-    //         "NVDA": 3900.00,
-    //         "MSFT": 3850.00,
-    //         // Add others later 
-    //     },
-    //     "FINANCIAL": {
-    //         "JPM": 900.00,
-    //         "BAC": 350.00,
-    //         "WFC": 100.00,
-    //         // Add others later 
-    //     },
-    //     "HEALTH CARE": {
-    //         "LLY": 1290.00,
-    //         "JNJ": 580.00,
-    //         "ABBV": 125.00,
-    //         // Add others later
-    //     },
-    //     "INDUSTRIALS": {
-    //         "GE": 650.00,
-    //         "CAT": 210.00,
-    //         "BA": 130.00,
-    //         // Add others later
-    //     },
-    //     "ENERGY": {
-    //         "XOM": 730.00,
-    //         "CVX": 400.00,
-    //         // Add others later
-    //     },
-    //     "OTHER": {
-    //         "MCD": 400.00,
-    //         "KO": 250.00,
-    //         // Add others later
-    //     }
-    // }
-
-    /* Equal Weighted */
-    // const fund_market_caps = {
-    //     "TECHNOLOGY": {
-    //         "AAPL": 1000.00,
-    //         "NVDA": 1000.00,
-    //         "MSFT": 1000.00,
-    //         // Add others later 
-    //     },
-    //     "FINANCIAL": {
-    //         "JPM": 1000.00,
-    //         "BAC": 1000.00,
-    //         "WFC": 1000.00,
-    //         // Add others later 
-    //     },
-    //     "HEALTH CARE": {
-    //         "LLY": 1000.00,
-    //         "JNJ": 1000.00,
-    //         "ABBV": 1000.00,
-    //         // Add others later
-    //     },
-    //     "INDUSTRIALS": {
-    //         "GE": 1000.00,
-    //         "CAT": 1000.00,
-    //         "BA": 1000.00,
-    //         // Add others later
-    //     },
-    //     "ENERGY": {
-    //         "XOM": 1000.00,
-    //         "CVX": 1000.00,
-    //         // Add others later
-    //     },
-    //     "OTHER": {
-    //         "MCD": 1000.00,
-    //         "KO": 1000.00,
-    //         // Add others later
-    //     }
-    // }
-
     const fund_market_caps = {
         "TECHNOLOGY": {
-            "AAPL": 1000.00,
+            "AAPL": 5200.00,
+            "NVDA": 3900.00,
+            "MSFT": 3850.00,
             // Add others later 
         },
         "FINANCIAL": {
-            "JPM": 1000.00,
+            "JPM": 900.00,
+            "BAC": 350.00,
+            "WFC": 100.00,
             // Add others later 
+        },
+        "HEALTH CARE": {
+            "LLY": 1290.00,
+            "JNJ": 580.00,
+            "ABBV": 125.00,
+            // Add others later
+        },
+        "INDUSTRIALS": {
+            "GE": 650.00,
+            "CAT": 210.00,
+            "BA": 130.00,
+            // Add others later
+        },
+        "ENERGY": {
+            "XOM": 730.00,
+            "CVX": 400.00,
+            // Add others later
+        },
+        "OTHER": {
+            "MCD": 400.00,
+            "KO": 250.00,
+            // Add others later
         }
     }
 
@@ -227,6 +178,20 @@ function drawIndustryUnit(ctx, industry_label, start_x, start_y, width, height, 
 }
 
 
+function getLabelWidthSize(ctx, label, font_family, max_width, max_height) {
+    /* Compute the maxmim width size that fits the unit */
+    const default_size = 100;
+    ctx.font = `${default_size}px ${font_family}`;
+    
+    const width_at_default = ctx.measureText(label).width;  // Measure the label's width after rendering
+    if (width_at_default == 0) {return 0;}
+    
+    // Label width size is scaled linearly from default
+    const width_size = default_size * max_width / width_at_default;
+    return Math.min(width_size, max_height);
+}
+
+
 function drawStockUnit(ctx, ticker_label, start_x, start_y, width, height, bg_color, stock_return) {
     /* Render stock unit rectangle to canvas */
     
@@ -234,48 +199,88 @@ function drawStockUnit(ctx, ticker_label, start_x, start_y, width, height, bg_co
     ctx.fillStyle = bg_color;  // Set unit background color            
     ctx.fillRect(start_x, start_y, width, height);
 
-    const unit_area = width * height;
+    /* Dynamic label rendering */
 
-    // Draw ticker label
-   
-    // Dynamic font size proportional to area
-    const font_size_sf = 1000;
-    let ticker_font_size = Math.min(unit_area/font_size_sf, 50);  // Max font size: 50
+    const font_family = "Tahoma";
+    
+    const max_font_size = 50;
+    const min_ticker_size = 10;
+    const min_return_size = 8;
+    
+    const return_size_ratio = 0.6;
 
-    //if (ticker_font_size < 10) {ticker_font_size = 0;}  // Min font size: 10, otherwise hide label
+    const line_height = 1.1;  // Line height relative to font size
+    const unit_padding = 4;  // Padding around the labels
 
-    ctx.font = `${ticker_font_size}px Tahoma`;
-    ctx.fillStyle = "#F7F7F7";  // Light white
+    // Check there is available space for labels after including the padding
+    const avail_w = width - 2 * unit_padding;
+    const avail_h = height - 2 * unit_padding;
+    if (avail_w <= 0 || avail_h <= 0) {return;}
+    
+    // Ticker label is scaled to fit horizontal space
+    const ticker_width = getLabelWidthSize(ctx, ticker_label, font_family, avail_w, Infinity);
+
+    const return_label = `${stock_return > 0 ? '+' : ''}${stock_return}%`;  // Include '+' for positive returns and '%' to label string
+    // Ticker + return is scaled to fit vertical space
+    const return_width = getLabelWidthSize(ctx, return_label, font_family, avail_w, Infinity) / return_size_ratio;
+    const both_height = avail_h / (line_height * (1 + return_size_ratio));
+
+    let ticker_font_size = Math.min(ticker_width, return_width, both_height, max_font_size);
+
+    // Check if return label is larger than minimim size to be visible
+    const return_font_size = ticker_font_size * return_size_ratio  // Return label is a fraction of the ticker size
+    const is_return_visible = return_font_size >= min_return_size;
+
+    if (!is_return_visible) {
+        // Return is hidden, so ticker can fill more vertical space
+        ticker_font_size = Math.min(ticker_width, avail_h / line_height, max_font_size);
+    }
+
+    // If ticker is too small, don't display either labels
+    if (ticker_font_size < min_ticker_size) {return;}
+    
+    const ticker_line_h = ticker_font_size * line_height;
+    const return_line_h = is_return_visible ? return_font_size * line_height : 0;
+    const block_h = ticker_line_h + return_line_h;
+    const block_top = (height - block_h) / 2;
+    // Centre the label in the unit's block
+    const ticker_start_x = start_x + width / 2;
+    const ticker_start_y = start_y + block_top + (ticker_line_h / 2);
+
+    ctx.save();
+    /* Draw ticker label */
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     
     // Text shadow
     ctx.shadowOffsetX = 1;
     ctx.shadowOffsetY = 1;
     ctx.shadowColor = "#000";
 
-    // Margin for ticker and return labels
-    const ticker_margin_left = 10;
-    const ticker_margin_top = ticker_font_size;
-    
-    const ticker_start_x = start_x + ticker_margin_left
-    const ticker_start_y = start_y + ticker_margin_top
+    ctx.font = `${ticker_font_size}px ${font_family}`;
+    ctx.fillStyle = "#F7F7F7";  // Light white
 
     ctx.fillText(ticker_label, ticker_start_x, ticker_start_y);
-
-    // Draw stock return
-    let returns_font_size = ticker_font_size - 10 // Slightly smaller than stock ticker label
-    //if (returns_font_size < 10) {returns_font_size = 0;}  // Min font size: 10, otherwise hide label
     
-    ctx.font = `${returns_font_size}px Tahoma`;
-    ctx.fillStyle = "white";
-    // Text shadow
-    ctx.shadowOffsetX = 1;
-    ctx.shadowOffsetY = 2;
-    ctx.shadowColor = "#000";
+    /* Draw returns label */
 
-    const return_start_x = ticker_start_x
-    const return_start_y = ticker_start_y + ticker_font_size
-    
-    ctx.fillText(stock_return+'%', return_start_x, return_start_y);
+    // Check if return label is not too small
+    if (is_return_visible) {
+        const return_start_x = ticker_start_x;
+        const return_start_y = start_y + block_top + ticker_line_h + return_line_h / 2;        
+
+        // Text shadow
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 2;
+        ctx.shadowColor = "#000";
+
+        ctx.font = `${return_font_size}px ${font_family}`;
+        ctx.fillStyle = "white";
+
+        ctx.fillText(return_label, return_start_x, return_start_y);
+    }    
+
+    ctx.restore();  // Reset canvas text settings
 }
 
 
@@ -400,12 +405,12 @@ function squarify(children, unit_rects, container_x, container_y, container_widt
         // Check if unit is the last in the row
         if (k == (children.length - 1)) {
             /* Last unit in the row */
-            
+
             /* Lay out the current row */
             if (shortest_length == container_width) {
                 // Horizontal strip
                 let start_x = container_x;
-
+                
                 const unit_width = row_areas[0] / row_thickness;
                 const row_unit_label = labels[0];
 
@@ -463,7 +468,7 @@ function squarify(children, unit_rects, container_x, container_y, container_widt
                 // Push next unit's area to row and store its label
                 row_areas.push(next_unit_area);
                 labels.push(next_unit_label);
-            } else {
+            } else {    
                 /* Lay out the current row */
                 if (shortest_length == container_width) {
                     // Horizontal strip
