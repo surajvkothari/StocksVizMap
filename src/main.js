@@ -560,7 +560,7 @@ function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, map_width
     );
     
     industry_unit_rects = Object.assign({}, ...industry_unit_rects);  // Unwrap list of unit rect objects
-    console.log(industry_unit_rects);
+    
     // For each industry, get the stocks unit rects
     for (const industry in allocation_data["stocks_allocations"]) {
         // Draw industry unit
@@ -611,7 +611,7 @@ function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, map_width
 }
 
 
-function main() {
+function main(width) {
     const fund_data = getFundData("SPX");
     const fund_market_caps = fund_data["market_caps"];
     const stock_returns = fund_data["stocks_returns"];
@@ -620,9 +620,29 @@ function main() {
     const canvas = document.getElementById("map");
     const ctx = canvas.getContext("2d");
 
+    const container = document.getElementById("map-container");
+    ctx.canvas.width = width;
+    if (width >= 1200) {
+        ctx.canvas.height = width / 2.5;  // 2.5:1 aspect ratio for larger screens
+    } else if (width >= 540) {
+        ctx.canvas.height = width;  // 1:1 aspect ratio for medium screens
+    } else {
+        ctx.canvas.height = width * 2;  // 1:2 aspect ratio for small screens
+    }
+
     //drawMapSliceAndDice(ctx, allocation_data, stock_returns, canvas.width, canvas.height);
     drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, canvas.width, canvas.height)
 };
 
+/* Call main() when when the container resizez */
+const container = document.getElementById("map-container");
+let lastWidth = 0;
 
-main();
+new ResizeObserver(([entry]) => {
+    // Only resize if width changes
+    const width = Math.floor(entry.contentRect.width);
+    if (width <= 0 || width === lastWidth) return;
+
+    lastWidth = width;
+    main(width);
+}).observe(container);
