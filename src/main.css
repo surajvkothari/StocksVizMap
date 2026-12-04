@@ -1,12 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&display=swap');
+
 body {
     background-color: #1d1f26;
     color: #FFF;
+    font-family: "Arial", sans-serif;
 }
 
 .title {
     text-align: center;
+    font-family: "Bodoni Moda", serif;
+    font-weight: bold;
 }
 
-#map {
-    border: 3px dashed orange;
+#control-panel {
+    background-color: #353945;
+    padding: 8px;
 }
