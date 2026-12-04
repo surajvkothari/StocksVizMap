@@ -220,8 +220,8 @@ function drawStockUnit(ctx, ticker_label, start_x, start_y, width, height, bg_co
     // Ticker label is scaled to fit horizontal space
     const ticker_width = getLabelWidthSize(ctx, ticker_label, font_family, avail_w, Infinity);
 
-    const return_label = `${stock_return > 0 ? '+' : ''}${stock_return}%`;  // Include '+' for positive returns and '%' to label string
     // Ticker + return is scaled to fit vertical space
+    const return_label = `${stock_return > 0 ? '+' : ''}${stock_return}%`;  // Include '+' for positive returns and '%' to label string
     const return_width = getLabelWidthSize(ctx, return_label, font_family, avail_w, Infinity) / return_size_ratio;
     const both_height = avail_h / (line_height * (1 + return_size_ratio));
 
@@ -243,6 +243,7 @@ function drawStockUnit(ctx, ticker_label, start_x, start_y, width, height, bg_co
     const return_line_h = is_return_visible ? return_font_size * line_height : 0;
     const block_h = ticker_line_h + return_line_h;
     const block_top = (height - block_h) / 2;
+
     // Centre the label in the unit's block
     const ticker_start_x = start_x + width / 2;
     const ticker_start_y = start_y + block_top + (ticker_line_h / 2);
@@ -559,15 +560,14 @@ function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, map_width
     );
     
     industry_unit_rects = Object.assign({}, ...industry_unit_rects);  // Unwrap list of unit rect objects
-    
+    console.log(industry_unit_rects);
     // For each industry, get the stocks unit rects
     for (const industry in allocation_data["stocks_allocations"]) {
-        let border_size = 2;
         // Draw industry unit
-        const start_x = industry_unit_rects[industry].start_x + border_size;
-        const start_y = industry_unit_rects[industry].start_y + border_size;
-        const industry_unit_width = industry_unit_rects[industry].width - border_size;
-        const industry_unit_height = industry_unit_rects[industry].height - border_size;
+        const start_x = industry_unit_rects[industry].start_x;
+        const start_y = industry_unit_rects[industry].start_y;
+        const industry_unit_width = industry_unit_rects[industry].width;
+        const industry_unit_height = industry_unit_rects[industry].height;
         const bg_color = "#262931";  // Dark grey
 
         const industry_header_height = drawIndustryUnit(ctx, industry, 
@@ -590,7 +590,7 @@ function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, map_width
         
         stocks_unit_rects = Object.assign({}, ...stocks_unit_rects);  // Unwrap list of unit rect objects
         for (const stock_ticker in stocks_unit_rects) {
-            border_size = 1;
+            border_size = 2;
             const stock_return = stock_returns[stock_ticker];
 
             // Draw stock unit
