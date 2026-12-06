@@ -497,7 +497,7 @@ export function drawMap(container_width, index_fund, time_period,map_algorithm) 
     } else {
         ctx.canvas.height = container_width * 2;  // 1:2 aspect ratio for small screens
     }
-    console.log(map_algorithm);
+    
     if (map_algorithm === "slice_and_dice") {
         drawMapSliceAndDice(ctx, allocation_data, stock_returns, time_period, canvas.width, canvas.height);
     } else if (map_algorithm === "squarified_tree_map") {
