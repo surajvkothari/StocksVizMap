@@ -2,85 +2,74 @@
 Get Market Data
 */
 
-function get_SPX_data(time_period) {
-    /* Hard-coded data for now. API call to be implemented later. */ 
-    // Market capitalization data by industry (in billions USD). Note: fictional values
-    const fund_market_caps = {
-        "TECHNOLOGY": {
-            "AAPL": 5200.00,
-            "NVDA": 3900.00,
-            "MSFT": 3850.00,
-            // Add others later 
-        },
-        "FINANCIAL": {
-            "JPM": 900.00,
-            "BAC": 350.00,
-            "WFC": 100.00,
-            // Add others later 
-        },
-        "HEALTH CARE": {
-            "LLY": 1290.00,
-            "JNJ": 580.00,
-            "ABBV": 125.00,
-            // Add others later
-        },
-        "INDUSTRIALS": {
-            "GE": 650.00,
-            "CAT": 210.00,
-            "BA": 130.00,
-            // Add others later
-        },
-        "ENERGY": {
-            "XOM": 730.00,
-            "CVX": 400.00,
-            // Add others later
-        },
-        "OTHER": {
-            "MCD": 400.00,
-            "KO": 250.00,
-            // Add others later
+async function getDataset(fundID, type) {
+    /* Hard-coded dataset. API call not implemented */
+    const url = `dataset/${fundID}/${type}.csv`;
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Response status: ${response.status}`);
+        }
+
+        const result = await response.text();
+        return result;
+    } catch (error) {
+        console.error("File Error:", error.message);
+    }
+}
+
+
+export async function getData(fundID, time_period) {
+    let fund_market_caps = {};
+    let stocks_returns = {};
+
+    // Load market cap dataset
+    let market_cap_dataset = await getDataset(fundID, "market_caps");
+    market_cap_dataset = market_cap_dataset.split("\n");
+    
+    for (let i in market_cap_dataset) {
+        // Skip header
+        if (i > 0) {
+            const line = market_cap_dataset[i].split(",");
+            
+            const ticker = line[0];
+            const industry = line[1];
+            const market_cap = parseFloat(line[2]);
+
+            // Store data in object
+            if (industry in fund_market_caps) {
+                fund_market_caps[industry][ticker] = market_cap;
+            } else {
+                fund_market_caps[industry] = {};
+                fund_market_caps[industry][ticker] = market_cap;
+            }
         }
     }
 
-    let stocks_returns;
-    if (time_period !== "1D") {
-        // Daily returns (%). Note: fictional values
-        stocks_returns = {
-            "AAPL": 1.00,
-            "NVDA": -3.50,
-            "MSFT": 0.0,
-            "JPM": 0.5,
-            "BAC": -2.2,
-            "WFC": 1.0,
-            "LLY": 1.0,
-            "JNJ": 0.5,
-            "ABBV": -1.4,
-            "GE": 2.9,
-            "CAT": 0.8,
-            "BA": 0.0,
-            "XOM": 0.6,
-            "CVX": 4.5,
-            "MCD": 1.20,
-            "KO": 3.05,
-        }
-    } else {
-        stocks_returns = {
-            "AAPL": 10.00,
-            "NVDA": -30.50,
-            "MSFT": 0.0,
-            "JPM": 0.5,
-            "BAC": -2.2,
-            "WFC": 1.0,
-            "LLY": 1.0,
-            "JNJ": 0.5,
-            "ABBV": -1.4,
-            "GE": 2.9,
-            "CAT": 0.8,
-            "BA": 0.0,
-            "XOM": 0.6,
-            "CVX": 4.5,
-            "MCD": 1.20,
-            "KO": 3.05,
+    // Load returns dataset
+    let returns_dataset = await getDataset(fundID, "returns");
+    returns_dataset = returns_dataset.split("\n");
+    for (let i in returns_dataset) {
+        // Skip header
+        if (i > 0) {
+            const line = returns_dataset[i].split(",");
+            
+            const ticker = line[0];
+            let return_value = 0;
+            if (time_period == "1D") {
+                return_value = parseFloat(line[1]);
+            } else if (time_period == "1W") {
+                return_value = parseFloat(line[2]);
+            } else if (time_period == "1M") {
+                return_value = parseFloat(line[3]);
+            } else if (time_period == "1Y") {
+                return_value = parseFloat(line[4]);   
+            } else if (time_period == "5Y") {
+                return_value = parseFloat(line[5]);   
+            }
+
+            // Store data in object
+            stocks_returns[ticker] = return_value;
         }
     }
 
@@ -90,19 +79,6 @@ function get_SPX_data(time_period) {
     }
 
     return data;
-}
-
-
-function get_NDX_data() {/* Add later */}
-
-
-function get_UKX_data() {/* Add later */}
-
-
-export function getFundData(fundID, time_period) {
-    if (fundID === "SPX") {return get_SPX_data(time_period);} 
-    else if (fundID === "NDX") {return get_NDX_data(time_period);} 
-    else if (fundID === "UKX") {return get_UKX_data(time_period);}
 }
 
 
