@@ -7,7 +7,9 @@ let time_period = "1D";
 let map_algorithm = "squarified_tree_map";
 
 /* Load data */
+const loader = document.getElementById("loading");
 await loadData();
+loader.classList.add("visually-hidden");
 
 /* Draw map (responsive UI) */
 const container = document.getElementById("map-container");
