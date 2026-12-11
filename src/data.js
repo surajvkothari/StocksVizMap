@@ -2,6 +2,10 @@
 Get Market Data
 */
 
+// Global
+let fund_market_caps = {};
+let stocks_returns = {};
+
 async function getDataset(fundID, type) {
     /* Hard-coded dataset. API call not implemented */
     const url = `dataset/${fundID}/${type}.csv`;
@@ -18,66 +22,74 @@ async function getDataset(fundID, type) {
     }
 }
 
+export async function loadData() {
+    const funds = ["SPX"];
 
-export async function getData(fundID, time_period) {
-    let fund_market_caps = {};
-    let stocks_returns = {};
+    for (const fundID of funds) {
+        fund_market_caps[fundID] = {};
+        stocks_returns[fundID] = {};
 
-    // Load market cap dataset
-    let market_cap_dataset = await getDataset(fundID, "market_caps");
-    market_cap_dataset = market_cap_dataset.split("\n");
-    
-    for (let i in market_cap_dataset) {
-        // Skip header
-        if (i > 0) {
-            const line = market_cap_dataset[i].split(",");
-            
-            const ticker = line[0];
-            const industry = line[1];
-            const market_cap = parseFloat(line[2]);
+        // Load market cap dataset
+        let market_cap_dataset = await getDataset(fundID, "market_caps");
 
-            // Store data in object
-            if (industry in fund_market_caps) {
-                fund_market_caps[industry][ticker] = market_cap;
-            } else {
-                fund_market_caps[industry] = {};
-                fund_market_caps[industry][ticker] = market_cap;
+        market_cap_dataset = market_cap_dataset.split("\n");
+        
+        for (let l = 0; l < market_cap_dataset.length; l++) {
+            // Skip header
+            if (l > 0) {
+                const line = market_cap_dataset[l].split(",");
+                
+                const ticker = line[0];
+                const industry = line[1];
+                const market_cap = parseFloat(line[2]);
+
+                // Store data in object
+                if (fund_market_caps[fundID].hasOwnProperty(industry)) {
+                    fund_market_caps[fundID][industry][ticker] = market_cap;
+                } else {
+                    // New industry
+                    fund_market_caps[fundID][industry] = {};
+                    fund_market_caps[fundID][industry][ticker] = market_cap;
+                }
+            }
+        }
+
+        // Load returns dataset
+        let returns_dataset = await getDataset(fundID, "returns");
+        returns_dataset = returns_dataset.split("\n");
+        for (let l = 0; l < returns_dataset.length; l++) {
+            // Skip header
+            if (l > 0) {
+                const line = returns_dataset[l].split(",");
+                
+                const ticker = line[0];
+                const time_periods = ['1D','1W','1M','1Y','5Y'];
+                for (let t = 0; t < time_periods.length; t++) {
+                    const time_period = time_periods[t];
+                    const return_value = line[t+1];
+                    
+                    // Store data in object
+                    if (stocks_returns[fundID].hasOwnProperty(time_period)) {
+                        stocks_returns[fundID][time_period][ticker] = return_value;
+                    } else {
+                        // New time period
+                        stocks_returns[fundID][time_period] = {};
+                        stocks_returns[fundID][time_period][ticker] = return_value;
+                    }
+                }            
             }
         }
     }
+}
 
-    // Load returns dataset
-    let returns_dataset = await getDataset(fundID, "returns");
-    returns_dataset = returns_dataset.split("\n");
-    for (let i in returns_dataset) {
-        // Skip header
-        if (i > 0) {
-            const line = returns_dataset[i].split(",");
-            
-            const ticker = line[0];
-            let return_value = 0;
-            if (time_period == "1D") {
-                return_value = parseFloat(line[1]);
-            } else if (time_period == "1W") {
-                return_value = parseFloat(line[2]);
-            } else if (time_period == "1M") {
-                return_value = parseFloat(line[3]);
-            } else if (time_period == "1Y") {
-                return_value = parseFloat(line[4]);   
-            } else if (time_period == "5Y") {
-                return_value = parseFloat(line[5]);   
-            }
 
-            // Store data in object
-            stocks_returns[ticker] = return_value;
-        }
-    }
-
+export function getData(fundID, time_period) {
+    /* Return globally stored data for a specific fund and time period */
+    //console.log("data:",stocks_returns[fundID], stocks_returns[fundID]['D'], time_period);
     const data = {
-        "market_caps": fund_market_caps,
-        "stocks_returns": stocks_returns
+        "market_caps": fund_market_caps[fundID],
+        "stocks_returns": stocks_returns[fundID][time_period]
     }
-
     return data;
 }
 
@@ -85,18 +97,18 @@ export async function getData(fundID, time_period) {
 export function getMarketCapAllocation(fund_market_caps) {
     /* Compute the allocation of the industries and stocks within their respective industries */
     let total_fund_market_cap = 0;
-    for (const industry in fund_market_caps) {
-        for (const stock in fund_market_caps[industry]) {
+    for (const industry of Object.keys(fund_market_caps)) {
+        for (const stock of Object.keys(fund_market_caps[industry])) {
             total_fund_market_cap += fund_market_caps[industry][stock];
         }
     }
 
     // Get allocation of industries in the fund
     const industry_allocations = {};
-    for (const industry in fund_market_caps) {
+    for (const industry of Object.keys(fund_market_caps)) {
         let industry_market_cap = 0;
         // Sum of individual stocks in the industry
-        for (const stock in fund_market_caps[industry]) {
+        for (const stock of Object.keys(fund_market_caps[industry])) {
             industry_market_cap += fund_market_caps[industry][stock];
         }
         industry_allocations[industry] = industry_market_cap / total_fund_market_cap;
@@ -104,11 +116,11 @@ export function getMarketCapAllocation(fund_market_caps) {
 
     // Get allocation of stocks in their respective industries
     const stocks_allocations = {};
-    for (const industry in fund_market_caps) {
+    for (const industry of Object.keys(fund_market_caps)) {
         let industry_total_market_cap = industry_allocations[industry] * total_fund_market_cap;
         stocks_allocations[industry] = {};
 
-        for (const stock in fund_market_caps[industry]) {
+        for (const stock of Object.keys(fund_market_caps[industry])) {
             stocks_allocations[industry][stock] = fund_market_caps[industry][stock] / industry_total_market_cap;
         }
     }
@@ -120,7 +132,7 @@ export function getMarketCapAllocation(fund_market_caps) {
 
     // Sort stock allocations data within each industry
     const sorted_stocks_allocations = {};
-    for (const industry in stocks_allocations) {
+    for (const industry of Object.keys(stocks_allocations)) {
         sorted_stocks_allocations[industry] = Object.fromEntries(
             Object.entries(stocks_allocations[industry]).sort(([, a], [, b]) => b - a)
         );

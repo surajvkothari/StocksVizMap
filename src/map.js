@@ -6,16 +6,58 @@ import { getData, getMarketCapAllocation } from "./data.js";
 
 function getStockUnitColor(stock_return, time_period) {
     /* Color map based on stock returns */
+    const colors = {
+        "deep_red": "#f63538",
+        "red": "#bf4045",
+        "light_red": "#8b444e",
+        "bright_green": "#30cc5a",
+        "green": "#2f9e4f",
+        "light_green": "#35764e",
+        "grey": "#414554",
+    }
     
     if (time_period === "1D") {
-        if (stock_return <= -3) {return "#f63538";}  // Deep red
-        else if (stock_return <= -2) {return "#bf4045";}  // Red
-        else if (stock_return <= -1) {return "#8b444e";}  // Light red
-        else if (stock_return >= 3) {return "#30cc5a";}  // Bright green
-        else if (stock_return >= 2) {return "#2f9e4f";}  // Green
-        else if (stock_return >= 1) {return "#35764e";}  // Light green
-        else {return "#414554";}    // Grey (0%)
+        if (stock_return <= -3) {return colors["deep_red"];}
+        else if (stock_return <= -2) {return colors["red"];}
+        else if (stock_return <= -1) {return colors["light_red"];} 
+        else if (stock_return >= 3) {return colors["bright_green"];}
+        else if (stock_return >= 2) {return colors["green"];}
+        else if (stock_return >= 1) {return colors["light_green"];}
+        else {return colors["grey"];}  // Grey (0%)
+    } else if (time_period === "1W") {
+        if (stock_return <= -6) {return colors["deep_red"];}
+        else if (stock_return <= -4) {return colors["red"];}
+        else if (stock_return <= -2) {return colors["light_red"];}
+        else if (stock_return >= 6) {return colors["bright_green"];}
+        else if (stock_return >= 4) {return colors["green"];}
+        else if (stock_return >= 2) {return colors["light_green"];}
+        else {return colors["grey"];}    // Grey (0%)
+    } else if (time_period === "1M") {
+        if (stock_return <= -10) {return colors["deep_red"];}
+        else if (stock_return <= -6) {return colors["red"];}
+        else if (stock_return <= -3) {return colors["light_red"];}
+        else if (stock_return >= 10) {return colors["bright_green"];}
+        else if (stock_return >= 6) {return colors["green"];}
+        else if (stock_return >= 3) {return colors["light_green"];}
+        else {return colors["grey"];}    // Grey (0%)
+    } else if (time_period === "1Y") {
+        if (stock_return <= -30) {return colors["deep_red"];}
+        else if (stock_return <= -20) {return colors["red"];}
+        else if (stock_return <= -10) {return colors["light_red"];}
+        else if (stock_return >= 30) {return colors["bright_green"];}
+        else if (stock_return >= 20) {return colors["green"];}
+        else if (stock_return >= 10) {return colors["light_green"];}
+        else {return colors["grey"];}    // Grey (0%)
+    } else if (time_period === "5Y") {
+        if (stock_return <= -75) {return colors["deep_red"];}
+        else if (stock_return <= -50) {return colors["red"];}
+        else if (stock_return <= -25) {return colors["light_red"];}
+        else if (stock_return >= 300) {return colors["bright_green"];}
+        else if (stock_return >= 200) {return colors["green"];}
+        else if (stock_return >= 100) {return colors["light_green"];}
+        else {return colors["grey"];}    // Grey (0%)
     }
+
 }
 
 
