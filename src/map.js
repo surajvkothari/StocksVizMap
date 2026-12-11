@@ -2,7 +2,7 @@
 Mapping Algorithms for StocksVizMap
 */
 
-import { getFundData, getMarketCapAllocation } from "./data.js";
+import { getData, getMarketCapAllocation } from "./data.js";
 
 function getStockUnitColor(stock_return, time_period) {
     /* Color map based on stock returns */
@@ -202,23 +202,30 @@ function drawMapSliceAndDice(ctx, allocation_data, stock_returns, time_period, m
         const stocks_region_area = industry_unit_width * (industry_unit_height - industry_header_height)  // Region where stocks are rendered is below the header
 
         // For each stocks unit (in descending order by market cap)
-        for (const stock in allocation_data["stocks_allocations"][industry]) {
-            const stocks_market_cap_allocation = allocation_data["stocks_allocations"][industry][stock];
+        for (const ticker in allocation_data["stocks_allocations"][industry]) {
+            const stocks_market_cap_allocation = allocation_data["stocks_allocations"][industry][ticker];
             
             // Area of individual stocks unit is proportional to its industry's area
-            
             const stocks_unit_area = stocks_market_cap_allocation * stocks_region_area;
 
             // Compute the width by slicing across the horizontal axis of the industry
-            const stocks_unit_width = stocks_market_cap_allocation * industry_unit_width;
+            let stocks_unit_width = stocks_market_cap_allocation * industry_unit_width;
             // Compute the height as remainder given the previous width
-            const stocks_unit_height = stocks_unit_area / stocks_unit_width;
+            let stocks_unit_height = stocks_unit_area / stocks_unit_width;
             
-            const stock_return = stock_returns[stock];
+            const stock_return = stock_returns[ticker];
+
+            // Add margin space for border
+            const border_size = 2;
+
+            const start_x = stocks_unit_start_x + border_size;
+            const start_y = stocks_unit_start_y + border_size;
+            const stock_width = stocks_unit_width - border_size;
+            const stock_height = stocks_unit_height - border_size;
             
-            drawStockUnit(ctx, stock, 
-                stocks_unit_start_x, stocks_unit_start_y, 
-                stocks_unit_width, stocks_unit_height, 
+            drawStockUnit(ctx, ticker, 
+                start_x, start_y, 
+                stock_width, stock_height, 
                 getStockUnitColor(stock_return, time_period),
                 stock_return
             );
@@ -458,14 +465,15 @@ function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, time_peri
         
         stocks_unit_rects = Object.assign({}, ...stocks_unit_rects);  // Unwrap list of unit rect objects
         for (const stock_ticker in stocks_unit_rects) {
-            const border_size = 2;
             const stock_return = stock_returns[stock_ticker];
 
-            // Draw stock unit
+            // Add margin space for border
+            const border_size = 2;
             const start_x = stocks_unit_rects[stock_ticker].start_x + border_size;
             const start_y = stocks_unit_rects[stock_ticker].start_y + border_size;
             const stock_width = stocks_unit_rects[stock_ticker].width - border_size;
             const stock_height = stocks_unit_rects[stock_ticker].height - border_size;
+
             const bg_color = getStockUnitColor(stock_return, time_period);
 
             drawStockUnit(ctx, stock_ticker, 
@@ -479,8 +487,9 @@ function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, time_peri
 }
 
 
-export function drawMap(container_width, index_fund, time_period,map_algorithm) {    
-    const fund_data = getFundData(index_fund, time_period);
+export async function drawMap(container_width, index_fund, time_period,map_algorithm) {
+    const fund_data = await getData(index_fund, time_period);
+    
     const fund_market_caps = fund_data["market_caps"];
     const stock_returns = fund_data["stocks_returns"];
 
