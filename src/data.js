@@ -23,7 +23,7 @@ async function getDataset(fundID, type) {
 }
 
 export async function loadData() {
-    const funds = ["SPX"];
+    const funds = ["SPX", "NDX", "UKX"];
 
     for (const fundID of funds) {
         fund_market_caps[fundID] = {};
@@ -85,7 +85,6 @@ export async function loadData() {
 
 export function getData(fundID, time_period) {
     /* Return globally stored data for a specific fund and time period */
-    //console.log("data:",stocks_returns[fundID], stocks_returns[fundID]['D'], time_period);
     const data = {
         "market_caps": fund_market_caps[fundID],
         "stocks_returns": stocks_returns[fundID][time_period]

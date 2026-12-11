@@ -26,12 +26,36 @@ new ResizeObserver(([entry]) => {
 
 /* Index fund controls */
 const fund_selection1 = document.getElementById("SPX");
+const fund_selection2 = document.getElementById("NDX");
+const fund_selection3 = document.getElementById("UKX");
+
 // Fund: SPX
 fund_selection1.addEventListener("click", () => {
     fund_selection1.classList.add("active");
 
     fund_selection2.classList.remove("active");
+    fund_selection3.classList.remove("active");
     index_fund = "SPX";
+    
+    drawMap(last_width, index_fund, time_period, map_algorithm);
+});
+// Fund: NDX
+fund_selection2.addEventListener("click", () => {
+    fund_selection2.classList.add("active");
+
+    fund_selection1.classList.remove("active");
+    fund_selection3.classList.remove("active");
+    index_fund = "NDX";
+    
+    drawMap(last_width, index_fund, time_period, map_algorithm);
+});
+// Fund: NDX
+fund_selection3.addEventListener("click", () => {
+    fund_selection2.classList.add("active");
+
+    fund_selection1.classList.remove("active");
+    fund_selection2.classList.remove("active");
+    index_fund = "UKX";
     
     drawMap(last_width, index_fund, time_period, map_algorithm);
 });
