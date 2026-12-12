@@ -61,28 +61,36 @@ function getStockUnitColor(stock_return, time_period) {
 }
 
 
-function drawIndustryUnit(ctx, industry_label, start_x, start_y, width, height, bg_color) {
-    /* Render industry unit rectangle to canvas */
+function drawSectorUnit(ctx, sector_label, start_x, start_y, width, height, bg_color) {
+    /* Render sector unit rectangle to canvas */
     
     // Draw unit    
     ctx.fillStyle = bg_color;  // Set unit background color
     ctx.fillRect(start_x, start_y, width, height);
     
+    
+    let label_font_size = 14;
+    const min_label_font_size = 8;
+
+    const header_padding_left = 10;  // Horizontal space for header
+
+    // Decrease font until sector label fits in header
+    while (label_font_size >= min_label_font_size) {
+        ctx.font = `bold ${label_font_size}px Arial`;
+        if (ctx.measureText(sector_label).width + header_padding_left < width) {break;}
+        label_font_size -= 1;
+    }
+
+    const header_height = 34;
+    // Equal vertical space in header around label
+    const header_padding_top = label_font_size + ((header_height - label_font_size) / 2);
+
+    const label_start_x = start_x + header_padding_left;    
+    const label_start_y = start_y + header_padding_top;
+
     // Draw label in header
-    const label_font_size = 14;
-    ctx.font = `bold ${label_font_size}px Arial`;
     ctx.fillStyle = "#F7F7F7";  // Light white
-
-    // Margin space for header
-    const label_margin_left = 10;
-    const label_margin_top = 10 + label_font_size;
-
-    const label_start_x = start_x + label_margin_left;    
-    const label_start_y = start_y + label_margin_top;
-
-    ctx.fillText(industry_label, label_start_x, label_start_y);
-
-    let header_height = label_margin_top + 10;  // Create margin for header and get its total height
+    ctx.fillText(sector_label, label_start_x, label_start_y);
 
     return header_height;
 }
@@ -159,7 +167,7 @@ function drawStockUnit(ctx, ticker_label, start_x, start_y, width, height, bg_co
     const ticker_start_y = start_y + block_top + (ticker_line_h / 2);
 
     ctx.save();
-    /* Draw ticker label */
+    /* Draw stock ticker label */
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     
@@ -206,56 +214,56 @@ function drawMapSliceAndDice(ctx, allocation_data, stock_returns, time_period, m
     */
     const total_map_area = map_width * map_height;
     
-    let industry_unit_start_x;
-    let industry_unit_start_y;
+    let sector_unit_start_x;
+    let sector_unit_start_y;
 
     let stocks_unit_start_x;
     let stocks_unit_start_y;
 
-    /* Render industries */
-    industry_unit_start_x = industry_unit_start_y = 0;  // Intialise starting coords
+    /* Render sectors */
+    sector_unit_start_x = sector_unit_start_y = 0;  // Intialise starting coords
 
-    // For each industry unit (in descending order by market cap)
-    for (const industry in allocation_data["industry_allocations"]) {
-        const industry_market_cap_allocation = allocation_data["industry_allocations"][industry];
+    // For each sector unit (in descending order by market cap)
+    for (const sector in allocation_data["sector_allocations"]) {
+        const sector_market_cap_allocation = allocation_data["sector_allocations"][sector];
         
-        // Area of individual industry unit is proportional to total map area
-        const industry_unit_area = industry_market_cap_allocation * total_map_area;
+        // Area of individual sector unit is proportional to total map area
+        const sector_unit_area = sector_market_cap_allocation * total_map_area;
 
         // Compute the width by slicing across the horizontal axis of the map
-        const industry_unit_width = industry_market_cap_allocation * map_width;
+        const sector_unit_width = sector_market_cap_allocation * map_width;
         // Compute the height as remainder given the previous width
-        const industry_unit_height = industry_unit_area / industry_unit_width;
+        const sector_unit_height = sector_unit_area / sector_unit_width;
 
-        // Draw industry unit
-        const industry_header_height = drawIndustryUnit(ctx, 
-            industry, industry_unit_start_x, industry_unit_start_y, 
-            industry_unit_width, industry_unit_height, 
+        // Draw sector unit
+        const sector_header_height = drawSectorUnit(ctx, 
+            sector, sector_unit_start_x, sector_unit_start_y, 
+            sector_unit_width, sector_unit_height, 
             "#262931"
         );
         
         /* Render stocks */
 
         // Initialise starting coords
-        stocks_unit_start_x = industry_unit_start_x;
-        // Add margin space for industry header
-        stocks_unit_start_y = industry_unit_start_y + industry_header_height;
+        stocks_unit_start_x = sector_unit_start_x;
+        // Add margin space for sector header
+        stocks_unit_start_y = sector_unit_start_y + sector_header_height;
         
-        const stocks_region_area = industry_unit_width * (industry_unit_height - industry_header_height)  // Region where stocks are rendered is below the header
+        const stocks_region_area = sector_unit_width * (sector_unit_height - sector_header_height)  // Region where stocks are rendered is below the header
 
         // For each stocks unit (in descending order by market cap)
-        for (const ticker in allocation_data["stocks_allocations"][industry]) {
-            const stocks_market_cap_allocation = allocation_data["stocks_allocations"][industry][ticker];
+        for (const stock_ticker in allocation_data["stocks_allocations"][sector]) {
+            const stocks_market_cap_allocation = allocation_data["stocks_allocations"][sector][stock_ticker];
             
             // Area of individual stocks unit is proportional to its industry's area
             const stocks_unit_area = stocks_market_cap_allocation * stocks_region_area;
 
             // Compute the width by slicing across the horizontal axis of the industry
-            let stocks_unit_width = stocks_market_cap_allocation * industry_unit_width;
+            let stocks_unit_width = stocks_market_cap_allocation * sector_unit_width;
             // Compute the height as remainder given the previous width
             let stocks_unit_height = stocks_unit_area / stocks_unit_width;
             
-            const stock_return = stock_returns[ticker];
+            const stock_return = stock_returns[stock_ticker];
 
             // Add margin space for border
             const border_size = 2;
@@ -265,7 +273,7 @@ function drawMapSliceAndDice(ctx, allocation_data, stock_returns, time_period, m
             const stock_width = stocks_unit_width - border_size;
             const stock_height = stocks_unit_height - border_size;
             
-            drawStockUnit(ctx, ticker, 
+            drawStockUnit(ctx, stock_ticker, 
                 start_x, start_y, 
                 stock_width, stock_height, 
                 getStockUnitColor(stock_return, time_period),
@@ -276,7 +284,7 @@ function drawMapSliceAndDice(ctx, allocation_data, stock_returns, time_period, m
         }
 
         // Move starting x_coord to begin drawing the next unit
-        industry_unit_start_x += industry_unit_width;        
+        sector_unit_start_x += sector_unit_width;        
     }
 }
 
@@ -466,43 +474,44 @@ function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, time_peri
     The aspect ratio of these rectangles are minimised to be closer to a square, which is visually better for human sight
     */
 
-    /* Industry unit rects */
-    const industry_allocation_list = Object.entries(allocation_data["industry_allocations"]).map(([key, value]) => ({ [key]: value }));
+    /* Sector unit rects */
+    const sector_allocation_list = Object.entries(allocation_data["sector_allocations"]).map(([key, value]) => ({ [key]: value }));
     
-    let industry_unit_rects = [];
+    let sector_unit_rects = [];
     // Initialise at (0,0) on the container of size (map_width, map_height)
-    industry_unit_rects = squarify(industry_allocation_list, industry_unit_rects, 
+    sector_unit_rects = squarify(sector_allocation_list, sector_unit_rects, 
         0, 0, 
         map_width, map_height
     );
     
-    industry_unit_rects = Object.assign({}, ...industry_unit_rects);  // Unwrap list of unit rect objects
+    sector_unit_rects = Object.assign({}, ...sector_unit_rects);  // Unwrap list of unit rect objects
     
-    // For each industry, get the stocks unit rects
-    for (const industry in allocation_data["stocks_allocations"]) {
-        // Draw industry unit
-        const start_x = industry_unit_rects[industry].start_x;
-        const start_y = industry_unit_rects[industry].start_y;
-        const industry_unit_width = industry_unit_rects[industry].width;
-        const industry_unit_height = industry_unit_rects[industry].height;
+    // For each sector , get the stocks unit rects
+    for (const sector in allocation_data["stocks_allocations"]) {
+        // Draw sector unit
+        const start_x = sector_unit_rects[sector].start_x;
+        const start_y = sector_unit_rects[sector].start_y;
+        const sector_unit_width = sector_unit_rects[sector].width;
+        const sector_unit_height = sector_unit_rects[sector].height;
         const bg_color = "#262931";  // Dark grey
 
-        const industry_header_height = drawIndustryUnit(ctx, industry, 
+        const sector_header_height = drawSectorUnit(ctx, 
+            sector, 
             start_x, start_y, 
-            industry_unit_width, industry_unit_height, 
+            sector_unit_width, sector_unit_height, 
             bg_color
         );
 
         /* Stocks unit rects */
         let stocks_unit_rects = [];
         // Get stocks for the current industry
-        const stocks_allocation_list = Object.entries(allocation_data["stocks_allocations"][industry]).map(([key, value]) => ({ [key]: value }));
+        const stocks_allocation_list = Object.entries(allocation_data["stocks_allocations"][sector]).map(([key, value]) => ({ [key]: value }));
         
         // The current industry's width and height form the container for the stocks
-        // Add vertical margin space for industry header
+        // Add vertical margin space for sector header
         stocks_unit_rects = squarify(stocks_allocation_list, stocks_unit_rects, 
-            start_x, start_y+industry_header_height, 
-            industry_unit_width, (industry_unit_height - industry_header_height)
+            start_x, start_y+sector_header_height, 
+            sector_unit_width, (sector_unit_height - sector_header_height)
         );
         
         stocks_unit_rects = Object.assign({}, ...stocks_unit_rects);  // Unwrap list of unit rect objects

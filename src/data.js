@@ -40,16 +40,16 @@ export async function loadData() {
                 const line = market_cap_dataset[l].split(",");
                 
                 const ticker = line[0];
-                const industry = line[1];
+                const sector = line[1];
                 const market_cap = parseFloat(line[2]);
 
                 // Store data in object
-                if (fund_market_caps[fundID].hasOwnProperty(industry)) {
-                    fund_market_caps[fundID][industry][ticker] = market_cap;
+                if (fund_market_caps[fundID].hasOwnProperty(sector)) {
+                    fund_market_caps[fundID][sector][ticker] = market_cap;
                 } else {
-                    // New industry
-                    fund_market_caps[fundID][industry] = {};
-                    fund_market_caps[fundID][industry][ticker] = market_cap;
+                    // New sector
+                    fund_market_caps[fundID][sector] = {};
+                    fund_market_caps[fundID][sector][ticker] = market_cap;
                 }
             }
         }
@@ -94,51 +94,51 @@ export function getData(fundID, time_period) {
 
 
 export function getMarketCapAllocation(fund_market_caps) {
-    /* Compute the allocation of the industries and stocks within their respective industries */
+    /* Compute the allocation of the sectors and stocks within their respective sectors */
     let total_fund_market_cap = 0;
-    for (const industry of Object.keys(fund_market_caps)) {
-        for (const stock of Object.keys(fund_market_caps[industry])) {
-            total_fund_market_cap += fund_market_caps[industry][stock];
+    for (const sector of Object.keys(fund_market_caps)) {
+        for (const stock of Object.keys(fund_market_caps[sector])) {
+            total_fund_market_cap += fund_market_caps[sector][stock];
         }
     }
 
-    // Get allocation of industries in the fund
-    const industry_allocations = {};
-    for (const industry of Object.keys(fund_market_caps)) {
-        let industry_market_cap = 0;
-        // Sum of individual stocks in the industry
-        for (const stock of Object.keys(fund_market_caps[industry])) {
-            industry_market_cap += fund_market_caps[industry][stock];
+    // Get allocation of sectors in the fund
+    const sector_allocations = {};
+    for (const sector of Object.keys(fund_market_caps)) {
+        let sector_market_cap = 0;
+        // Sum of individual stocks in the sector
+        for (const stock of Object.keys(fund_market_caps[sector])) {
+            sector_market_cap += fund_market_caps[sector][stock];
         }
-        industry_allocations[industry] = industry_market_cap / total_fund_market_cap;
+        sector_allocations[sector] = sector_market_cap / total_fund_market_cap;
     }
 
-    // Get allocation of stocks in their respective industries
+    // Get allocation of stocks in their respective sectors
     const stocks_allocations = {};
-    for (const industry of Object.keys(fund_market_caps)) {
-        let industry_total_market_cap = industry_allocations[industry] * total_fund_market_cap;
-        stocks_allocations[industry] = {};
+    for (const sector of Object.keys(fund_market_caps)) {
+        let sector_total_market_cap = sector_allocations[sector] * total_fund_market_cap;
+        stocks_allocations[sector] = {};
 
-        for (const stock of Object.keys(fund_market_caps[industry])) {
-            stocks_allocations[industry][stock] = fund_market_caps[industry][stock] / industry_total_market_cap;
+        for (const stock of Object.keys(fund_market_caps[sector])) {
+            stocks_allocations[sector][stock] = fund_market_caps[sector][stock] / sector_total_market_cap;
         }
     }
 
-    // Sort industry allocations data in descending order
-    const sorted_industry_allocations = Object.fromEntries(
-        Object.entries(industry_allocations).sort(([, a], [, b]) => b - a)
+    // Sort sector allocations data in descending order
+    const sorted_sector_allocations = Object.fromEntries(
+        Object.entries(sector_allocations).sort(([, a], [, b]) => b - a)
     );
 
-    // Sort stock allocations data within each industry
+    // Sort stock allocations data within each sector
     const sorted_stocks_allocations = {};
-    for (const industry of Object.keys(stocks_allocations)) {
-        sorted_stocks_allocations[industry] = Object.fromEntries(
-            Object.entries(stocks_allocations[industry]).sort(([, a], [, b]) => b - a)
+    for (const sector of Object.keys(stocks_allocations)) {
+        sorted_stocks_allocations[sector] = Object.fromEntries(
+            Object.entries(stocks_allocations[sector]).sort(([, a], [, b]) => b - a)
         );
     }
 
     const allocation_data = {
-        "industry_allocations": sorted_industry_allocations,
+        "sector_allocations": sorted_sector_allocations,
         "stocks_allocations": sorted_stocks_allocations
     }
 
