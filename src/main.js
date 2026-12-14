@@ -1,7 +1,7 @@
 import { loadData } from "./data.js";
 import { drawMap } from "./map.js";
 
-async function getColorKey() {
+async function loadColorKey() {
     const response = await fetch("color_key.json");
     const json = response.json();
     return json;
@@ -46,9 +46,13 @@ let color_key = {};
 
 /* Load data */
 const loader = document.getElementById("loading");
+
 await loadData();
+color_key = await loadColorKey();
+
+// Data has loaded, remove spinner
 loader.classList.add("visually-hidden");
-color_key = await getColorKey();
+
 
 /* Draw map (responsive UI) */
 const container = document.getElementById("map-container");
