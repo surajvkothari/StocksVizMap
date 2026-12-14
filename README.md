@@ -1,5 +1,5 @@
 # StocksVizMap
-Financial market data visualised in a heat map grid
+Financial stock market data visualised in a heat map grid proportional to sector market cap allocation.
 
 ## Original Inspiration
 The inspiration for this project came from the stocks heat map on Finviz: Financial Vizualisations
@@ -10,6 +10,9 @@ The inspiration for this project came from the stocks heat map on Finviz: Financ
 The two algorithms implemented, Squarified Tree Map and Slice-and-Dice, come from this paper on the visualisation of hierarchical information.
 
 **Reference:** https://vanwijk.win.tue.nl/stm.pdf
+
+## Dataset
+Real-time API data was not implemented. The dataset of market cap and stock returns were manually created and correct as of December, 2026.
 
 ## Run Application
 Run the application on a local web server.
