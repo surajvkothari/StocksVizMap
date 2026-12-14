@@ -84,7 +84,7 @@ export async function loadData() {
 }
 
 
-export function getData(fundID, time_period) {
+export function getMarketData(fundID, time_period) {
     /* Return globally stored data for a specific fund and time period */
     const data = {
         "market_caps": fund_market_caps[fundID],

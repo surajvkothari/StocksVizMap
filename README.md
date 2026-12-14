@@ -12,7 +12,7 @@ The two algorithms implemented, Squarified Tree Map and Slice-and-Dice, come fro
 **Reference:** https://vanwijk.win.tue.nl/stm.pdf
 
 ## Dataset
-Real-time API data was not implemented. The dataset of market cap and stock returns were manually created and correct as of December, 2026.
+Real-time API data was not implemented. The dataset of market cap and stock returns were manually created and correct as of **December, 2026**.
 
 ## Run Application
 Run the application on a local web server.

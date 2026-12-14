@@ -2,14 +2,14 @@
 Drawing algorithm for stocks map on canvas
 */
 
-import { getData, getMarketCapAllocation } from "./data.js";
-
+import { getMarketData, getMarketCapAllocation } from "./data.js";
 
 async function getColorKey() {
     const response = await fetch("color_key.json");
     const json = response.json();
     return json;
 } 
+
 
 async function getStockUnitColor(stock_return, time_period) {
     /* Color map based on stock returns */
@@ -507,7 +507,7 @@ async function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, tim
 
 
 export async function drawMap(container_width, index_fund, time_period,map_algorithm) {
-    const fund_data = await getData(index_fund, time_period);
+    const fund_data = getMarketData(index_fund, time_period);
     
     const fund_market_caps = fund_data["market_caps"];
     const stock_returns = fund_data["stocks_returns"];
