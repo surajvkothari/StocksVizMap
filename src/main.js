@@ -1,15 +1,54 @@
 import { loadData } from "./data.js";
 import { drawMap } from "./map.js";
 
+async function getColorKey() {
+    const response = await fetch("color_key.json");
+    const json = response.json();
+    return json;
+}
+
+function setColorKeyLegend(color_key, time_period) {
+    /* Set color key legend thresholds */
+    const bg_colors = color_key["bg_colors"];
+    const thresholds = color_key["time_periods"][time_period];
+
+    const color_key_1 = document.getElementById("color-key-1");
+    color_key_1.style.backgroundColor = bg_colors["deep_red"];
+    color_key_1.innerHTML = `${thresholds[0]}%`;
+    const color_key_2 = document.getElementById("color-key-2");
+    color_key_2.style.backgroundColor = bg_colors["red"];
+    color_key_2.innerHTML = `${thresholds[1]}%`;
+    const color_key_3 = document.getElementById("color-key-3");
+    color_key_3.style.backgroundColor = bg_colors["light_red"];
+    color_key_3.innerHTML = `${thresholds[2]}%`;
+    
+    // Grey (0%)
+    const color_key_4 = document.getElementById("color-key-4");
+    color_key_4.style.backgroundColor = bg_colors["grey"];
+    color_key_4.innerHTML = `0%`;
+
+    const color_key_5 = document.getElementById("color-key-5");
+    color_key_5.style.backgroundColor = bg_colors["light_green"];
+    color_key_5.innerHTML = `${thresholds[5]}%`;
+    const color_key_6 = document.getElementById("color-key-6");
+    color_key_6.style.backgroundColor = bg_colors["green"];
+    color_key_6.innerHTML = `${thresholds[4]}%`;
+    const color_key_7 = document.getElementById("color-key-7");
+    color_key_7.style.backgroundColor = bg_colors["bright_green"];
+    color_key_7.innerHTML = `${thresholds[3]}%`;
+}
+
 /* Default settings */
 let index_fund = "SPX";
 let time_period = "1D";
 let map_algorithm = "squarified_tree_map";
+let color_key = {};
 
 /* Load data */
 const loader = document.getElementById("loading");
 await loadData();
 loader.classList.add("visually-hidden");
+color_key = await getColorKey();
 
 /* Draw map (responsive UI) */
 const container = document.getElementById("map-container");
@@ -25,6 +64,7 @@ new ResizeObserver(([entry]) => {
     drawMap(container_width, index_fund, time_period, map_algorithm);
 }).observe(container);
 
+setColorKeyLegend(color_key, time_period);  // Set color key legend after map is drawn
 
 /* Index fund controls */
 const fund_selection1 = document.getElementById("SPX");
@@ -81,6 +121,7 @@ time_selection1.addEventListener("click", () => {
     time_period = "1D";
     
     drawMap(last_width, index_fund, time_period, map_algorithm);
+    setColorKeyLegend(color_key, time_period);
 });
 // Time: 1W
 time_selection2.addEventListener("click", () => {
@@ -94,6 +135,7 @@ time_selection2.addEventListener("click", () => {
     time_period = "1W";
     
     drawMap(last_width, index_fund, time_period, map_algorithm);
+    setColorKeyLegend(color_key, time_period);
 });
 // Time: 1M
 time_selection3.addEventListener("click", () => {
@@ -107,6 +149,7 @@ time_selection3.addEventListener("click", () => {
     time_period = "1M";
     
     drawMap(last_width, index_fund, time_period, map_algorithm);
+    setColorKeyLegend(color_key, time_period);
 });
 // Time: 1Y
 time_selection4.addEventListener("click", () => {
@@ -120,6 +163,7 @@ time_selection4.addEventListener("click", () => {
     time_period = "1Y";
     
     drawMap(last_width, index_fund, time_period, map_algorithm);
+    setColorKeyLegend(color_key, time_period);
 });
 // Time: 5Y
 time_selection5.addEventListener("click", () => {
@@ -133,6 +177,7 @@ time_selection5.addEventListener("click", () => {
     time_period = "5Y";
     
     drawMap(last_width, index_fund, time_period, map_algorithm);
+    setColorKeyLegend(color_key, time_period);
 });
 
 /* Map algorithm controls */
@@ -158,4 +203,3 @@ algorithm_selection2.addEventListener("click", () => {
     
     drawMap(last_width, index_fund, time_period, map_algorithm);
 });
-

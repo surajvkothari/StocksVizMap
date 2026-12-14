@@ -22,6 +22,7 @@ async function getDataset(fundID, type) {
     }
 }
 
+
 export async function loadData() {
     const funds = ["SPX", "NDX", "UKX"];
 

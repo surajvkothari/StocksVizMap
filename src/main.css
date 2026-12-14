@@ -17,6 +17,16 @@ body {
     padding: 8px;
 }
 
+/* Color key legend */
+#color-key-legend {
+    margin: 10px 0;
+}
+
+.key-col {
+    color: #F7F7F7;
+    border: 1px solid #000;
+}
+
 /* Mobile Responsiveness */
 @media (max-width: 576px) {
     #control-panel {
