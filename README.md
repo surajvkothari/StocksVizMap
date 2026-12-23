@@ -12,21 +12,7 @@ The two algorithms implemented, Squarified Tree Map and Slice-and-Dice, come fro
 **Reference:** https://vanwijk.win.tue.nl/stm.pdf
 
 ## Dataset
-Real-time API data was not implemented. The dataset of market cap and stock returns were manually created and correct as of **December, 2026**.
-
-## Run Application
-Run the application on a local web server.
-
-Get `http-server` if it's not installed:
-```bash
-> npm install http-server
-```
-
-Run web server:
-```bash
-> cd src/
-> http-server
-```
+Real-time API data was not implemented. The dataset of index fund market caps and stock returns were manually created and correct as of **December, 2026**.
 
 ## Use of AI tools
 The following AI tools were used to assist with this project.

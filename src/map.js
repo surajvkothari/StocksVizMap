@@ -4,24 +4,22 @@ Drawing algorithm for stocks map on canvas
 
 import { getMarketData, getMarketCapAllocation } from "./data.js";
 
-async function getColorKey() {
+async function loadColorKey() {
     const response = await fetch("color_key.json");
     const json = response.json();
     return json;
-} 
+}
 
 
-async function getStockUnitColor(stock_return, time_period) {
+async function getStockUnitColor(stock_return, time_period, color_key) {
     /* Color map based on stock returns */
-    const color_key = await getColorKey();
-    
     const bg_colors = color_key["bg_colors"];
     const thresholds = color_key["time_periods"][time_period];
 
     // Depending on the stock return and the threshold, set the background color of the unit
     if (stock_return <= thresholds[0]) {return bg_colors["deep_red"];}
     else if (stock_return <= thresholds[1]) {return bg_colors["red"];}
-    else if (stock_return <= -thresholds[2]) {return bg_colors["light_red"];} 
+    else if (stock_return <= thresholds[2]) {return bg_colors["light_red"];} 
     else if (stock_return >= thresholds[3]) {return bg_colors["bright_green"];}
     else if (stock_return >= thresholds[4]) {return bg_colors["green"];}
     else if (stock_return >= thresholds[5]) {return bg_colors["light_green"];}
@@ -171,7 +169,7 @@ function drawStockUnit(ctx, ticker_label, start_x, start_y, width, height, bg_co
 }
 
 
-async function drawMapSliceAndDice(ctx, allocation_data, stock_returns, time_period, map_width, map_height) {
+async function drawMapSliceAndDice(ctx, allocation_data, stock_returns, time_period, map_width, map_height, color_key) {
     /* 
     Slice and Dice Algorithm
     
@@ -244,7 +242,7 @@ async function drawMapSliceAndDice(ctx, allocation_data, stock_returns, time_per
             drawStockUnit(ctx, stock_ticker, 
                 start_x, start_y, 
                 stock_width, stock_height, 
-                await getStockUnitColor(stock_return, time_period),
+                await getStockUnitColor(stock_return, time_period, color_key),
                 stock_return
             );
 
@@ -432,7 +430,7 @@ function squarify(children, unit_rects, container_x, container_y, container_widt
 }
 
 
-async function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, time_period, map_width, map_height) {
+async function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, time_period, map_width, map_height, color_key) {
     /* 
     Squarified Tree Map Algorithm
     
@@ -493,7 +491,7 @@ async function drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, tim
             const stock_width = stocks_unit_rects[stock_ticker].width - border_size;
             const stock_height = stocks_unit_rects[stock_ticker].height - border_size;
 
-            const bg_color = await getStockUnitColor(stock_return, time_period);
+            const bg_color = await getStockUnitColor(stock_return, time_period, color_key);
 
             drawStockUnit(ctx, stock_ticker, 
                 start_x, start_y, 
@@ -513,6 +511,8 @@ export async function drawMap(container_width, index_fund, time_period,map_algor
     const stock_returns = fund_data["stocks_returns"];
 
     const allocation_data = getMarketCapAllocation(fund_market_caps);
+    
+    const color_key = await loadColorKey();
 
     const canvas = document.getElementById("map");
     const ctx = canvas.getContext("2d");
@@ -527,9 +527,9 @@ export async function drawMap(container_width, index_fund, time_period,map_algor
     }
     
     if (map_algorithm === "slice_and_dice") {
-        drawMapSliceAndDice(ctx, allocation_data, stock_returns, time_period, canvas.width, canvas.height);
+        drawMapSliceAndDice(ctx, allocation_data, stock_returns, time_period, canvas.width, canvas.height, color_key);
     } else if (map_algorithm === "squarified_tree_map") {
-        drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, time_period, canvas.width, canvas.height);
+        drawMapSquarifiedTreeMap(ctx, allocation_data, stock_returns, time_period, canvas.width, canvas.height, color_key);
     }
 };
 
