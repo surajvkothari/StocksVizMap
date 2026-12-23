@@ -24,7 +24,7 @@ async function getDataset(fundID, type) {
 
 
 export async function loadData() {
-    const funds = ["SPX", "NDX", "UKX"];
+    const funds = ["SPX", "DJI", "UKX"];
 
     for (const fundID of funds) {
         fund_market_caps[fundID] = {};

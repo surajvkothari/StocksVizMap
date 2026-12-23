@@ -72,7 +72,7 @@ setColorKeyLegend(color_key, time_period);  // Set color key legend after map is
 
 /* Index fund controls */
 const fund_selection1 = document.getElementById("SPX");
-const fund_selection2 = document.getElementById("NDX");
+const fund_selection2 = document.getElementById("DJI");
 const fund_selection3 = document.getElementById("UKX");
 
 // Fund: SPX
@@ -85,19 +85,19 @@ fund_selection1.addEventListener("click", () => {
     
     drawMap(last_width, index_fund, time_period, map_algorithm);
 });
-// Fund: NDX
+// Fund: DJI
 fund_selection2.addEventListener("click", () => {
     fund_selection2.classList.add("active");
 
     fund_selection1.classList.remove("active");
     fund_selection3.classList.remove("active");
-    index_fund = "NDX";
+    index_fund = "DJI";
     
     drawMap(last_width, index_fund, time_period, map_algorithm);
 });
-// Fund: NDX
+// Fund: UKX
 fund_selection3.addEventListener("click", () => {
-    fund_selection2.classList.add("active");
+    fund_selection3.classList.add("active");
 
     fund_selection1.classList.remove("active");
     fund_selection2.classList.remove("active");
