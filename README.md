@@ -1,13 +1,16 @@
 # StocksVizMap
 Financial stock market data visualised in a heat map grid proportional to sector market cap allocation.
 
+## Application Link
+**Link:** https://surajvkothari.github.io/StocksVizMap/
+
 ## Original Inspiration
-The inspiration for this project came from the stocks heat map on Finviz: Financial Vizualisations
+The inspiration for this project came from the stocks heat map by Finviz: Financial Vizualisations
 
 **Link:** https://finviz.com/map
 
 ## Map Algorithms
-The two algorithms implemented, Squarified Tree Map and Slice-and-Dice, come from this paper on the visualisation of hierarchical information.
+The two algorithms implemented, Squarified Tree Map and Slice-and-Dice, originate from this paper on the visualisation of hierarchical information.
 
 **Reference:** https://vanwijk.win.tue.nl/stm.pdf
 
