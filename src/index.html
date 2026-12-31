@@ -9,6 +9,15 @@
 </head>
 <body>
     <h1 class="title">StocksVizMap</h1>
+    <!-- Disclaimer alert -->
+    <div class="alert theme-accent justify-content-center align-items-center my-5">
+        <!-- Info icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-exclamation-circle" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+            <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/>
+        </svg>
+        <p class="disclaimer"><strong>Disclaimer:</strong> Market cap and stock return data are not real-time. Dataset accurate as of: <strong>December, 2026</strong></p>
+    </div>
 
     <div id="map-container" class="container">
         <!-- Control panel -->
@@ -16,7 +25,7 @@
             <!-- Index fund filters (dropdown) -->
             <li class="nav-item">
                 <button class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">
-                    <strong>Select Index Fund</strong>
+                    <strong class="dropdown-selector">Select Index Fund</strong>
                 </button>
                 <div class="menu">
                     <button id="SPX" class="menu-item active" type="button">S&P100</button>  <!-- Default -->
@@ -28,7 +37,7 @@
             <!-- Time period filters (dropdown) -->
             <li class="nav-item">
                 <button id="center-nav-item" class="btn-solid theme-secondary mx-5" type="button" data-bs-toggle="menu" aria-expanded="false">
-                    <strong>Select Time Period</strong>
+                    <strong class="dropdown-selector">Select Time Period</strong>
                 </button>
                 <div class="menu">
                     <button id="1D" class="menu-item active" type="button">1-Day</button>  <!-- Default -->
@@ -42,7 +51,7 @@
             <!-- Map algorithm filters (dropdown) -->
             <li class="nav-item">
                 <button class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">
-                    <strong>Select Map Algorithm</strong>
+                    <strong class="dropdown-selector">Select Map Algorithm</strong>
                 </button>
                 <div id="map-algorithm-menu" class="menu">
                     <!-- Default -->
